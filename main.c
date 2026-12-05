@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <limits.h>
 
 // typedef int arraytype;
 
@@ -76,21 +77,21 @@ int main(void)
 
     printf("Done hist.\n");
 
-    int numbers_occurences[3] = {0,0,0};
+    int numbers_occurences[3] = {INT_MAX, INT_MAX, INT_MAX};
     int numbers[3] = {0,0,0};
     
     for (int i = 0; i < 3; i++) {
       // printf("index: %d\n", i);
       for (int j = 0; j < largest; j++) {
         // printf("index j : %d\n", j);
-        if (hist[j] > numbers_occurences[i]) {
+        if (hist[j] > 0 && hist[j] < numbers_occurences[i]) {
           numbers_occurences[i] = hist[j];
           numbers[i] = j;
         }
       }
 
-      printf("largest num: %d\n", numbers[i]);
-      hist[numbers[i]] = 0;
+      printf("Least common num: %d\n", numbers[i]);
+      hist[numbers[i]] = INT_MAX;
     }
 
     printf("three largest: %d, %d, %d\n", numbers[0], numbers[1], numbers[2]);
