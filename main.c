@@ -72,35 +72,60 @@ int main(void)
     if (file == NULL)
       exit(EXIT_FAILURE);
 
+    int rows = 0;
+    int cols = 0;
+
+    char ** matrix = NULL;
+
     while ((read = getline(&line, &len, file)) != -1) {
-      printf("Retrieved line of length %zu:\n", read);
+      // printf("Retrieved line of length %zu\n", read);
       // printf("string : %s\n", line);
+      // memmove(matrix[rows], line, len + 1 );
+      rows++;
     }
 
-    char * rearranged = malloc((len + 1) * sizeof(char));
-    rearranged[len] = '\0';
+    cols = len + 1;
 
-    int r_counter = 0;
-    for (size_t a = 0; a < 6; a++) {
-      for (size_t i = 0; i < (len - 1); i++) {
-        if (pattern_new[a] == line[i]){ // we want to check pattern new to rearrange in order of furthest possible letters
-          // add it to the rearranged array
-          rearranged[r_counter++] = line[i]; 
+    rewind(file);
+
+    matrix = malloc(rows * sizeof(char *));
+
+    int i = 0;
+
+    while ((read = getline(&line, &len, file)) != -1) {
+      matrix[i] = malloc((read) * sizeof(char));
+      memmove(matrix[i], line, read);
+      matrix[i][read -1] = '\0';
+      i++;
+    }
+
+    for (i = 0; i < rows -1; i++) {
+      for (int j = 0; j < cols -1; j++) {
+        // printf("%c\n", matrix[i][j]);
+
+        if (matrix[i][j] == '#') {
+          // Check from furthest corner from this hash and work backwards
+          // check distance from edges
+          int distance_to_right = cols - 1 - j;
+          int distance_to_bottom = rows - 1 - i;
+
+          // Get the smallest
+          int smallest = distance_to_right < distance_to_bottom ? distance_to_right : distance_to_bottom;
+
+          while (smallest > 0 && smallest > i && smallest > j) {
+            if (matrix[i + smallest][j + smallest] == '#'
+              && matrix[i][j + smallest] == '#'
+              && matrix[i + smallest][j] == '#') {
+                counter ++;
+            }
+            smallest--;
+          }
         }
-        // printf("char: %c\n", line[i]);
-        // counter += get_steps_taken(line[i]);
       }
     }
 
-      for (size_t i = 0; i < (len - 1); i++) {
-        // printf("char: %c\n", line[i]);
-        counter += get_steps_taken(rearranged[i]);
-      }
-
-    printf("counter : %d\n", counter);
-    // printf("og : %s\n", line);
-    // printf("rearranged : %s\n", rearranged);
-
+    printf("count: %d", counter);
+    
     fclose(file);
 
     if (line)
