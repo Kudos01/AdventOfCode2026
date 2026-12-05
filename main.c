@@ -54,10 +54,6 @@ int main(void)
       // printf("num: %ld\n", a);
     }
 
-    // for (int i = 0; i < ids.used; i++) {
-    //     printf("num: %d\n", ids.array[i]);
-    // }
-
     int largest = 0;
 
     for (int i = 0; i < ids.used; i++) {
