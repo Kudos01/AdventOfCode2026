@@ -5,6 +5,7 @@
 #include <limits.h>
 
 const char pattern[6] = {"roygbv"};
+const char pattern_new[6] = {"rvbgyo"};
 
 // typedef int arraytype;
 
@@ -76,12 +77,29 @@ int main(void)
       // printf("string : %s\n", line);
     }
 
-    for (size_t i = 0; i < (len - 1); i++) {
-      printf("char: %c\n", line[i]);
-      counter += get_steps_taken(line[i]);
+    char * rearranged = malloc((len + 1) * sizeof(char));
+    rearranged[len] = '\0';
+
+    int r_counter = 0;
+    for (size_t a = 0; a < 6; a++) {
+      for (size_t i = 0; i < (len - 1); i++) {
+        if (pattern_new[a] == line[i]){ // we want to check pattern new to rearrange in order of furthest possible letters
+          // add it to the rearranged array
+          rearranged[r_counter++] = line[i]; 
+        }
+        // printf("char: %c\n", line[i]);
+        // counter += get_steps_taken(line[i]);
+      }
     }
 
+      for (size_t i = 0; i < (len - 1); i++) {
+        // printf("char: %c\n", line[i]);
+        counter += get_steps_taken(rearranged[i]);
+      }
+
     printf("counter : %d\n", counter);
+    // printf("og : %s\n", line);
+    // printf("rearranged : %s\n", rearranged);
 
     fclose(file);
 
