@@ -3,11 +3,7 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <limits.h>
-
-const char pattern[6] = {"roygbv"};
-const char pattern_new[6] = {"rvbgyo"};
-
-// typedef int arraytype;
+#include <string.h>
 
 typedef struct {
   int *array;
@@ -37,29 +33,6 @@ void freeArray(Array *a) {
   a->used = a->size = 0;
 }
 
-int get_steps_taken(char destination){
-  
-  static int pointer = 0;
-  int steps_taken = 0;
-
-  if (steps_taken == 0 && pattern[pointer] == destination) {
-    return 6; // special case, do a full loop
-  }
-
-  while(pattern[pointer] != destination) {
-
-    if (pointer == 5) {
-      pointer = 0;
-    } else {
-      pointer++;
-    }
-
-    steps_taken++;
-  }
-
-  return steps_taken;
-}
-
 int main(void)
 {
     FILE* file = fopen("input.txt", "r");
@@ -81,10 +54,10 @@ int main(void)
       // printf("Retrieved line of length %zu\n", read);
       // printf("string : %s\n", line);
       // memmove(matrix[rows], line, len + 1 );
+
+      cols = read;
       rows++;
     }
-
-    cols = len + 1;
 
     rewind(file);
 
@@ -93,9 +66,9 @@ int main(void)
     int i = 0;
 
     while ((read = getline(&line, &len, file)) != -1) {
-      matrix[i] = malloc((read) * sizeof(char));
-      memmove(matrix[i], line, read);
-      matrix[i][read -1] = '\0';
+      matrix[i] = malloc((cols + 1) * sizeof(char));
+      memmove(matrix[i], line, cols);
+      matrix[i][cols] = '\0';
       i++;
     }
 
@@ -104,27 +77,32 @@ int main(void)
         // printf("%c\n", matrix[i][j]);
 
         if (matrix[i][j] == '#') {
-          // Check from furthest corner from this hash and work backwards
-          // check distance from edges
-          int distance_to_right = cols - 1 - j;
-          int distance_to_bottom = rows - 1 - i;
 
-          // Get the smallest
-          int smallest = distance_to_right < distance_to_bottom ? distance_to_right : distance_to_bottom;
+          int r_test = i + 1;
+          int c_test = j + 1;
 
-          while (smallest > 0 && smallest > i && smallest > j) {
-            if (matrix[i + smallest][j + smallest] == '#'
-              && matrix[i][j + smallest] == '#'
-              && matrix[i + smallest][j] == '#') {
-                counter ++;
+          while (r_test < rows && c_test < cols) {
+
+            if (matrix[r_test][c_test] == '#'
+              && matrix[i][c_test] == '#'
+              && matrix[r_test][j] == '#') {
+                counter++;
             }
-            smallest--;
+            
+            r_test++;
+            c_test++;
           }
         }
       }
     }
 
-    printf("count: %d", counter);
+    for (int i = 0; i < rows; i++) {
+      free(matrix[i]);
+    }
+
+    free(matrix);
+
+    printf("count: %d\n", counter);
     
     fclose(file);
 
