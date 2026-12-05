@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <limits.h>
 
+const char pattern[6] = {"roygbv"};
+
 // typedef int arraytype;
 
 typedef struct {
@@ -34,6 +36,29 @@ void freeArray(Array *a) {
   a->used = a->size = 0;
 }
 
+int get_steps_taken(char destination){
+  
+  static int pointer = 0;
+  int steps_taken = 0;
+
+  if (steps_taken == 0 && pattern[pointer] == destination) {
+    return 6; // special case, do a full loop
+  }
+
+  while(pattern[pointer] != destination) {
+
+    if (pointer == 5) {
+      pointer = 0;
+    } else {
+      pointer++;
+    }
+
+    steps_taken++;
+  }
+
+  return steps_taken;
+}
+
 int main(void)
 {
     FILE* file = fopen("input.txt", "r");
@@ -41,70 +66,27 @@ int main(void)
     size_t len = 0;
     size_t read;
 
-    Array ids;
-    initArray(&ids, 10);
+    int counter =0;
 
     if (file == NULL)
       exit(EXIT_FAILURE);
 
     while ((read = getline(&line, &len, file)) != -1) {
-      // printf("Retrieved line of length %zu:\n", read);
-      // printf("%s", line);
-      long a = strtol(line, NULL, 10 );
-      insertArray(&ids, (int) a);
-      // printf("num: %ld\n", a);
+      printf("Retrieved line of length %zu:\n", read);
+      // printf("string : %s\n", line);
     }
 
-    int largest = 0;
-
-    for (int i = 0; i < ids.used; i++) {
-        if (ids.array[i] > largest)
-          largest = ids.array[i];
+    for (size_t i = 0; i < (len - 1); i++) {
+      printf("char: %c\n", line[i]);
+      counter += get_steps_taken(line[i]);
     }
 
-    int * hist = (int *) malloc(largest * sizeof(int));
-
-    printf("largest num: %d\n", largest);
-
-    for (int i = 0; i < ids.used; i++) {
-      // printf("checking: %d\n", ids.array[i]);
-      hist[ids.array[i]]++;
-    }
-
-    for (int i = 0; i < largest; i++) {
-        printf("hist nums: %d\n", hist[i]);
-    }
-
-    printf("Done hist.\n");
-
-    int numbers_occurences[3] = {INT_MAX, INT_MAX, INT_MAX};
-    int numbers[3] = {0,0,0};
-    
-    for (int i = 0; i < 3; i++) {
-      // printf("index: %d\n", i);
-      for (int j = 0; j < largest; j++) {
-        // printf("index j : %d\n", j);
-        if (hist[j] > 0 && hist[j] < numbers_occurences[i]) {
-          numbers_occurences[i] = hist[j];
-          numbers[i] = j;
-        }
-      }
-
-      printf("Least common num: %d\n", numbers[i]);
-      hist[numbers[i]] = INT_MAX;
-    }
-
-    printf("three largest: %d, %d, %d\n", numbers[0], numbers[1], numbers[2]);
-
-    printf("ans: %d\n", numbers[0] * numbers[1] * numbers[2]);
+    printf("counter : %d\n", counter);
 
     fclose(file);
 
-    freeArray(&ids);
-    free(hist);
-
     if (line)
-        free(line);
+      free(line);
 
     exit(EXIT_SUCCESS);
 }
