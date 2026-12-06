@@ -72,6 +72,7 @@ int main(void)
       i++;
     }
 
+    // Find only squares, no diagonals
     for (i = 0; i < rows -1; i++) {
       for (int j = 0; j < cols -1; j++) {
         // printf("%c\n", matrix[i][j]);
@@ -91,6 +92,44 @@ int main(void)
             
             r_test++;
             c_test++;
+          }
+        }
+      }
+    }
+
+    for (i = 0; i < rows; i++) {
+      for (int j = 0; j < cols; j++) {
+
+        if (matrix[i][j] == '#') {
+
+          int r_test = i + 1;
+          // Iterate through rows and cols
+          while (r_test < rows) {
+            int c_test = j + 1;
+            while (c_test < cols) {
+              if (matrix[r_test][c_test] == '#') {
+                // calculate at which "offset" from i,j this is at, th try to find the other hashes.
+                int rows_down = r_test - i;
+                int cols_forward = c_test - j;
+
+                int row_p1 = r_test + cols_forward; // first point to test
+                int col_p1 = c_test - rows_down; // first point to test
+
+                int row_p2 = r_test + cols_forward - rows_down; // second point to test
+                int col_p2 = c_test - rows_down - cols_forward; // second point to test
+
+                if (row_p1 >= 0 && row_p1 < rows
+                && col_p1 >= 0 && col_p1 < cols
+                && row_p2 >= 0 && row_p2 < rows
+                && col_p2 >= 0 && col_p2 < cols) { // Bounds check
+                  if (matrix[row_p1][col_p1] == '#' && matrix[row_p2][col_p2] == '#') { // check the points themselves
+                    counter++;
+                  }
+                }
+              }
+              c_test++;
+            }
+            r_test++;
           }
         }
       }
